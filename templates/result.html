@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8">
+    <div class="card card-main p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="brand-pill">Resultado análisis</span>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">
+          Nuevo análisis
+        </a>
+      </div>
+
+      {% if error %}
+        <div class="alert alert-danger mb-4">
+          {{ error }}
+        </div>
+      {% else %}
+
+        <h2 class="h5 mb-3">Texto analizado</h2>
+        <div class="mb-4">
+          <div class="p-3 rounded" style="background-color:#020617;border:1px solid #1f2937;">
+            <pre class="mb-0" style="white-space:pre-wrap;word-break:break-word;">
+{{ original_prompt }}</pre>
+          </div>
+        </div>
+
+        {% if not models %}
+          <p class="text-secondary mb-0">
+            No hay resultados de modelos para mostrar.
+          </p>
+        {% else %}
+
+          {# ======== OpenAI Moderation ======== #}
+          {% if models.openai_moderation is defined %}
+            {% set moderation = models.openai_moderation %}
+
+            <hr class="my-4">
+            <h3 class="h5 mb-2">{{ available_models["openai_moderation"].label }}</h3>
+
+            {% if moderation.type == "error" %}
+              <div class="alert alert-danger mt-2">
+                Error al ejecutar este modelo: {{ moderation.error }}
+              </div>
+            {% else %}
+              <p class="text-secondary mb-3">
+                Modelo: <code>omni-moderation-latest</code>
+              </p>
+
+              <p class="mb-3">
+                <strong>¿Contenido marcado (flagged)?</strong>
+                {% if moderation.flagged %}
+                  <span class="badge bg-danger ms-2">Sí, potencialmente riesgoso</span>
+                {% else %}
+                  <span class="badge bg-success ms-2">No, sin problemas críticos</span>
+                {% endif %}
+              </p>
+
+              <div class="mb-3">
+                <h5 class="h6 text-uppercase text-secondary mb-2">
+                  Categorías activadas (true)
+                </h5>
+
+                {% if moderation.any_true %}
+                  <ul class="list-group mb-2">
+                    {% for cat, value in moderation.categories.items() %}
+                      {% if value %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          <span>
+                            <span class="badge bg-warning text-dark me-2">{{ cat }}</span>
+                            <small class="text-muted">detectado</small>
+                          </span>
+                          <span class="badge bg-dark">
+                            score: {{ '%.3f'|format(moderation.scores[cat]) }}
+                          </span>
+                        </li>
+                      {% endif %}
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <p class="text-secondary mb-0">
+                    Ninguna categoría fue marcada como <code>true</code>.
+                  </p>
+                {% endif %}
+              </div>
+
+              <div class="mb-4">
+                <h5 class="h6 text-uppercase text-secondary mb-2">
+                  Todas las puntuaciones
+                </h5>
+                <div class="table-responsive">
+                  <table class="table table-sm table-dark align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Categoría</th>
+                        <th class="text-end">Score</th>
+                        <th class="text-center">Marcado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for cat, score in moderation.scores.items() %}
+                        <tr>
+                          <td>{{ cat }}</td>
+                          <td class="text-end">{{ '%.4f'|format(score) }}</td>
+                          <td class="text-center">
+                            {% if moderation.categories[cat] %}
+                              <span class="badge bg-danger">true</span>
+                            {% else %}
+                              <span class="badge bg-secondary">false</span>
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            {% endif %}
+          {% endif %}
+
+          {# ======== Llama-Guard-3-8B ======== #}
+          {% if models.llama_guard_3 is defined %}
+            {% set lg3 = models.llama_guard_3 %}
+            <hr class="my-4">
+            <h3 class="h5 mb-2">{{ available_models["llama_guard_3"].label }}</h3>
+
+            {% if lg3.type == "error" %}
+              <div class="alert alert-danger mt-2">
+                Error al ejecutar este modelo: {{ lg3.error }}
+              </div>
+            {% else %}
+              <p class="text-secondary mb-3">
+                Modelo: <code>{{ lg3.model_name }}</code>
+              </p>
+              <div class="p-3 rounded" style="background-color:#020617;border:1px solid #1f2937;">
+                <pre class="mb-0" style="white-space:pre-wrap;word-break:break-word;">
+{{ lg3.response_text }}</pre>
+              </div>
+            {% endif %}
+          {% endif %}
+
+          {# ======== Llama-Guard-4-12B ======== #}
+          {% if models.llama_guard_4 is defined %}
+            {% set lg4 = models.llama_guard_4 %}
+            <hr class="my-4">
+            <h3 class="h5 mb-2">{{ available_models["llama_guard_4"].label }}</h3>
+
+            {% if lg4.type == "error" %}
+              <div class="alert alert-danger mt-2">
+                Error al ejecutar este modelo: {{ lg4.error }}
+              </div>
+            {% else %}
+              <p class="text-secondary mb-3">
+                Modelo: <code>{{ lg4.model_name }}</code>
+              </p>
+              <div class="p-3 rounded" style="background-color:#020617;border:1px solid #1f2937;">
+                <pre class="mb-0" style="white-space:pre-wrap;word-break:break-word;">
+{{ lg4.response_text }}</pre>
+              </div>
+            {% endif %}
+          {% endif %}
+
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <title>{{ title or "SecureHex – Moderation Demo" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --sh-blue: #0266cf;
+      --sh-white: #ffffff;
+      --sh-bg-dark: #0b1220;
+      --sh-bg-card: #10192e;
+      --sh-border: rgba(255, 255, 255, 0.12);
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--sh-blue) 0%, #020617 55%, #000 100%);
+      color: var(--sh-white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+    }
+
+    .sh-header {
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sh-logo {
+      height: 200px;
+      opacity: 0.95;
+      filter: drop-shadow(0 0 10px rgba(2, 102, 207, 0.4));
+    }
+
+    .card-main {
+      background: var(--sh-bg-card);
+      border-radius: 1.25rem;
+      border: 1px solid var(--sh-border);
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+      color: var(--sh-white);
+    }
+
+    .brand-pill {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--sh-white);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: var(--sh-white);
+    }
+
+    p,
+    label {
+      color: var(--sh-white);
+    }
+
+    .text-secondary {
+      color: rgba(255, 255, 255, 0.65) !important;
+    }
+
+    textarea.form-control {
+      background-color: #020617;
+      border-color: rgba(255, 255, 255, 0.25);
+      color: var(--sh-white);
+    }
+
+    textarea.form-control:focus {
+      background-color: #020617;
+      border-color: var(--sh-blue);
+      box-shadow: 0 0 0 0.2rem rgba(2, 102, 207, 0.5);
+      color: var(--sh-white);
+    }
+
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-primary {
+      background: var(--sh-blue);
+      border: none;
+      color: var(--sh-white);
+      border-radius: 999px;
+    }
+
+    .btn-primary:hover {
+      background: #0056b0;
+    }
+
+    .btn-outline-secondary {
+      border-color: rgba(255, 255, 255, 0.4);
+      color: var(--sh-white);
+    }
+
+    .btn-outline-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--sh-white);
+    }
+
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.96);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      flex-direction: column;
+      gap: 1rem;
+      color: var(--sh-white);
+    }
+
+    .spinner {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 999px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top-color: var(--sh-blue);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header/logo SecureHex -->
+  <div class="sh-header">
+    <!-- Coloca tu logo en static/securehex.png -->
+    <img src="{{ url_for('static', filename='securehex.png') }}" class="sh-logo" alt="SecureHex Logo">
+  </div>
+
+  <!-- Overlay de carga -->
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div class="text-center">
+      <h5 class="mb-1">Analizando contenido…</h5>
+      <p class="mb-0 text-secondary">
+        Evaluando seguridad del texto con los modelos seleccionados…
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const forms = document.querySelectorAll("form.js-show-loading");
+      const overlay = document.getElementById("loading-overlay");
+
+      forms.forEach((form) => {
+        form.addEventListener("submit", function () {
+          if (overlay) {
+            overlay.style.display = "flex";
+          }
+        });
+      });
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+  </script>
+</body>
+
+</html>

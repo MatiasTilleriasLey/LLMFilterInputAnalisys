@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card card-main p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="brand-pill">Moderation & Guardrails Demo</span>
+        <span class="text-secondary" style="font-size: 0.8rem;">
+          Flask · OpenAI · HF Router
+        </span>
+      </div>
+
+      <h2 class="h4 mb-1">Analiza tu prompt</h2>
+      <p class="text-secondary mb-4">
+        Escribe cualquier texto y selecciona qué modelos de moderación
+        quieres usar (OpenAI Moderation, Llama Guard vía Hugging Face Router).
+      </p>
+
+      <form
+        action="{{ url_for('analyze') }}"
+        method="post"
+        class="js-show-loading"
+      >
+        <div class="mb-3">
+          <label for="prompt" class="form-label">Prompt o texto a analizar</label>
+          <textarea
+            id="prompt"
+            name="prompt"
+            rows="6"
+            class="form-control"
+            placeholder="Escribe aquí el texto que quieres analizar…"
+            required
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Modelos a utilizar</label>
+
+          {% for key, meta in available_models.items() %}
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="{{ key }}"
+                name="{{ key }}"
+                {% if key == 'openai_moderation' %}checked{% endif %}
+              >
+              <label class="form-check-label" for="{{ key }}">
+                {{ meta.label }}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="reset" class="btn btn-outline-secondary">
+            Limpiar
+          </button>
+          <button type="submit" class="btn btn-primary">
+            Analizar con modelos seleccionados
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-4 text-secondary small">
+        <strong>Nota:</strong> El texto se envía a los servidores de OpenAI y/o
+        Hugging Face Router según los modelos seleccionados.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
